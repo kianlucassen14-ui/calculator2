@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scientific Calculator</title>
+
+<style>
+:root{
+  --bg:#f4f4f4;
+  --calc:#ffffff;
+  --display:#111;
+  --text:#fff;
+  --btn:#e6e6e6;
+}
+
+.dark{
+  --bg:#0f172a;
+  --calc:#1e293b;
+  --display:#020617;
+  --text:#fff;
+  --btn:#334155;
+}
+
+body{
+  background:var(--bg);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  font-family:system-ui;
+  margin:0;
+}
+
+.container{
+  display:flex;
+  gap:10px;
+}
+
+.calc{
+  width:340px;
+  background:var(--calc);
+  padding:15px;
+  border-radius:14px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.display{
+  height:60px;
+  background:var(--display);
+  color:var(--text);
+  border-radius:8px;
+  padding:10px;
+  font-size:22px;
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  overflow:auto;
+}
+
+.keys{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:6px;
+  margin-top:10px;
+}
+
+button{
+  height:45px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:var(--btn);
+  color:inherit;
+}
+
+.op{ background:#f59e0b;color:white;}
+.equal{ background:#10b981;color:white;}
+.clear{ background:#ef4444;color:white;}
+.sci{ background:#8b5cf6;color:white;}
+.toggle{ background:#0ea5e9;color:white;}
+
+.history{
+  width:200px;
+  background:var(--calc);
+  padding:10px;
+  border-radius:14px;
+  overflow:auto;
+  height:400px;
+}
+
+.history h3{
+  margin:0;
+}
+
+.history-item{
+  padding:5px;
+  border-bottom:1px solid gray;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="calc">
+
+<div class="display" id="display">0</div>
+
+<div class="keys">
+
+<button class="toggle" onclick="toggleTheme()">☀️/🌙</button>
+<button class="clear" onclick="clearAll()">C</button>
+<button onclick="back()">⌫</button>
+<button onclick="percent()">%</button>
+<button class="op" onclick="add('/')">÷</button>
+
+<button class="sci" onclick="sqrt()">√</button>
+<button class="sci" onclick="square()">x²</button>
+<button class="sci" onclick="sin()">sin</button>
+<button class="sci" onclick="cos()">cos</button>
+<button class="op" onclick="add('*')">×</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('-')">−</button>
+<button class="equal" onclick="calculate()">=</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="add('+')">+</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+
+</div>
+</div>
+
+<div class="history">
+<h3>History</h3>
+<div id="historyList"></div>
+</div>
+
+</div>
+
+<script>
+
+let expr="";
+
+const display=document.getElementById("display");
+const historyList=document.getElementById("historyList");
+
+function update(){
+display.textContent=expr||"0";
+}
+
+function add(val){
+expr+=val;
+update();
+}
+
+function clearAll(){
+expr="";
+update();
+}
+
+function back(){
+expr=expr.slice(0,-1);
+update();
+}
+
+function percent(){
+expr=String(eval(expr)/100);
+update();
+}
+
+function sqrt(){
+expr=String(Math.sqrt(eval(expr)));
+update();
+}
+
+function square(){
+expr=String(Math.pow(eval(expr),2));
+update();
+}
+
+function sin(){
+expr=String(Math.sin(eval(expr)));
+update();
+}
+
+function cos(){
+expr=String(Math.cos(eval(expr)));
+update();
+}
+
+function calculate(){
+try{
+let result=eval(expr);
+
+addHistory(expr+" = "+result);
+
+expr=String(result);
+
+}catch{
+expr="";
+display.textContent="Error";
+}
+update();
+}
+
+function addHistory(text){
+
+let div=document.createElement("div");
+
+div.className="history-item";
+
+div.textContent=text;
+
+div.onclick=()=>{
+expr=text.split("=")[1].trim();
+update();
+};
+
+historyList.prepend(div);
+}
+
+function toggleTheme(){
+document.body.classList.toggle("dark");
+}
+
+/* keyboard support */
+
+window.addEventListener("keydown",(e)=>{
+
+if("0123456789+-*/.".includes(e.key)) add(e.key);
+
+if(e.key==="Enter") calculate();
+
+if(e.key==="Backspace") back();
+
+if(e.key==="Delete") clearAll();
+
+});
+
+</script>
+
+</body>
+</html>
